@@ -291,8 +291,13 @@ void FREditPopup::updateLabels() {
         if (m_moreDifficultiesOverride == 7 && !moreDifficulties->getSavedValue("tough", true)) m_moreDifficultiesOverride = 0;
         if (m_moreDifficultiesOverride == 9 && !moreDifficulties->getSavedValue("cruel", true)) m_moreDifficultiesOverride = 0;
         if (m_moreDifficultiesOverride == 4 || m_moreDifficultiesOverride == 7 || m_moreDifficultiesOverride == 9) {
-            m_mdSprite->setDisplayFrame(sfc->spriteFrameByName(fmt::format("uproxide.more_difficulties/MD_Difficulty{:02d}{}.png",
-                m_moreDifficultiesOverride, m_legacy ? "_Legacy" : "").c_str()));
+            m_mdSprite->setDisplayFrame(sfc->spriteFrameByName(fmt::format(
+                "uproxide.more_difficulties/MD_Difficulty{:02d}{}.png",
+                m_moreDifficultiesOverride,
+                m_legacy ? "_Legacy" : moreDifficulties->getSettingValue<bool>("godlike-faces") ? (
+                    m_feature == 3 ? "_Legendary" : m_feature == 4 ? "_Mythic" : ""
+                ) : ""
+            ).c_str()));
             m_mdSprite->setPosition(m_difficultySprite->getPosition() + (m_legacy ? CCPoint { 0.0f, 0.0f } : CCPoint { 0.25f, -0.1f }));
             m_mdSprite->setVisible(true);
             m_difficultySprite->setOpacity(0);
@@ -317,10 +322,8 @@ void FREditPopup::updateLabels() {
         if (!demonsInBetween->getSettingValue<bool>("enable-difficulties")) m_demonsInBetweenOverride = 0;
         if (m_demonsInBetweenOverride > 0 && m_demonsInBetweenOverride < 31) {
             std::string_view dibFeature = "";
-            if (loader->isModLoaded("adyagd.godlikefaces") && m_demonsInBetweenOverride < 21) {
-                if (m_feature == 3 && demonsInBetween->getSettingValue<bool>("enable-legendary")) dibFeature = "_4";
-                else if (m_feature == 4 && demonsInBetween->getSettingValue<bool>("enable-mythic")) dibFeature = "_5";
-            }
+            if (m_feature == 3 && demonsInBetween->getSettingValue<bool>("enable-legendary")) dibFeature = "_4";
+            else if (m_feature == 4 && demonsInBetween->getSettingValue<bool>("enable-mythic")) dibFeature = "_5";
             m_dibSprite->setDisplayFrame(sfc->spriteFrameByName(
                 fmt::format("hiimjustin000.demons_in_between/DIB_{:02d}{}_btn2_001.png", m_demonsInBetweenOverride, dibFeature).c_str()));
             m_dibSprite->setPosition(m_difficultySprite->getPosition() + FakeRate::getDIBOffset(m_demonsInBetweenOverride, GJDifficultyName::Long));

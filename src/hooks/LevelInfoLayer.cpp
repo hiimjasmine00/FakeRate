@@ -284,15 +284,20 @@ class $modify(FRLevelInfoLayer, LevelInfoLayer) {
                 && gdo <= 0 && dbo <= 0 && gio <= 0
             ) {
                 auto legacy = moreDifficulties->getSettingValue<bool>("legacy-difficulties");
+                auto frameName = fmt::format(
+                    "uproxide.more_difficulties/MD_Difficulty{:02d}{}.png",
+                    moreDifficultiesOverride,
+                    legacy ? "_Legacy" : moreDifficulties->getSettingValue<bool>("godlike-faces") ? (
+                        feature == 3 ? "_Legendary" : feature == 4 ? "_Mythic" : ""
+                    ) : ""
+                );
                 if (!moreDifficultiesSprite) {
-                    moreDifficultiesSprite = CCSprite::createWithSpriteFrameName(fmt::format("uproxide.more_difficulties/MD_Difficulty{:02d}{}.png",
-                        moreDifficultiesOverride, legacy ? "_Legacy" : "").c_str());
+                    moreDifficultiesSprite = CCSprite::createWithSpriteFrameName(frameName.c_str());
                     moreDifficultiesSprite->setID("uproxide.more_difficulties/more-difficulties-spr");
                     addChild(moreDifficultiesSprite, 3);
                 }
                 else {
-                    moreDifficultiesSprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(fmt::format(
-                        "uproxide.more_difficulties/MD_Difficulty{:02d}{}.png", moreDifficultiesOverride, legacy ? "_Legacy" : "").c_str()));
+                    moreDifficultiesSprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(frameName.c_str()));
                     moreDifficultiesSprite->setVisible(true);
                 }
 
@@ -411,10 +416,8 @@ class $modify(FRLevelInfoLayer, LevelInfoLayer) {
 
         if (demonsInBetween && dbo > 0 && dbo < 31) {
             std::string_view dibFeature = "";
-            if (loader->isModLoaded("adyagd.godlikefaces") && dbo < 21) {
-                if (feature == 3 && demonsInBetween->getSettingValue<bool>("enable-legendary")) dibFeature = "_4";
-                else if (feature == 4 && demonsInBetween->getSettingValue<bool>("enable-mythic")) dibFeature = "_5";
-            }
+            if (feature == 3 && demonsInBetween->getSettingValue<bool>("enable-legendary")) dibFeature = "_4";
+            else if (feature == 4 && demonsInBetween->getSettingValue<bool>("enable-mythic")) dibFeature = "_5";
             f->m_betweenDemon = CCSprite::createWithSpriteFrameName(
                 fmt::format("hiimjustin000.demons_in_between/DIB_{:02d}{}_btn2_001.png", dbo, dibFeature).c_str());
             f->m_betweenDemon->setID("between-difficulty-sprite"_spr);

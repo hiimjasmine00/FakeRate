@@ -1,4 +1,7 @@
 # Fake Rate Changelog
+## v1.4.21 (2026-12-04)
+- Added legendary and mythic difficulty faces for More Difficulties and Demons In Between
+
 ## v1.4.20 (2026-11-26)
 - Ported to Geometry Dash v2.209 / Geode SDK v6.0.0
 

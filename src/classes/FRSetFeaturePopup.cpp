@@ -49,11 +49,16 @@ bool FRSetFeaturePopup::init(const FakeRateSaveData& data, bool legacy, SetFeatu
         auto difficultySprite = GJDifficultySprite::create(m_difficulty, GJDifficultyName::Long);
         difficultySprite->updateFeatureState(feature);
         auto loader = Loader::get();
-        if (loader->isModLoaded("uproxide.more_difficulties") && m_moreDifficultiesOverride > 0
+        auto moreDifficulties = loader->getLoadedMod("uproxide.more_difficulties");
+        if (moreDifficulties && m_moreDifficultiesOverride > 0
             && m_grandpaDemonOverride == 0 && m_demonsInBetweenOverride == 0 && m_gddpIntegrationOverride == 0) {
-            auto mdSprite = CCSprite::createWithSpriteFrameName((m_legacy ?
-                fmt::format("uproxide.more_difficulties/MD_Difficulty{:02d}_Legacy.png", m_moreDifficultiesOverride)
-                : fmt::format("uproxide.more_difficulties/MD_Difficulty{:02d}.png", m_moreDifficultiesOverride)).c_str());
+            auto mdSprite = CCSprite::createWithSpriteFrameName(fmt::format(
+                "uproxide.more_difficulties/MD_Difficulty{:02d}{}.png",
+                m_moreDifficultiesOverride,
+                legacy ? "_Legacy" : moreDifficulties->getSettingValue<bool>("godlike-faces") ? (
+                    feature == GJFeatureState::Legendary ? "_Legendary" : feature == GJFeatureState::Mythic ? "_Mythic" : ""
+                ) : ""
+            ).c_str());
             mdSprite->setPosition(difficultySprite->getContentSize() / 2 + (m_legacy ? CCPoint { 0.0f, 0.0f } : CCPoint { 0.25f, -0.1f }));
             difficultySprite->setOpacity(0);
             difficultySprite->addChild(mdSprite);
@@ -67,10 +72,8 @@ bool FRSetFeaturePopup::init(const FakeRateSaveData& data, bool legacy, SetFeatu
         }
         if (auto demonsInBetween = loader->getLoadedMod("hiimjustin000.demons_in_between"); demonsInBetween && m_demonsInBetweenOverride > 0) {
             std::string_view dibFeature = "";
-            if (loader->isModLoaded("adyagd.godlikefaces") && m_demonsInBetweenOverride < 21) {
-                if (i == 3 && demonsInBetween->getSettingValue<bool>("enable-legendary")) dibFeature = "_4";
-                else if (i == 4 && demonsInBetween->getSettingValue<bool>("enable-mythic")) dibFeature = "_5";
-            }
+            if (i == 3 && demonsInBetween->getSettingValue<bool>("enable-legendary")) dibFeature = "_4";
+            else if (i == 4 && demonsInBetween->getSettingValue<bool>("enable-mythic")) dibFeature = "_5";
             auto dibSprite = CCSprite::createWithSpriteFrameName(fmt::format("hiimjustin000.demons_in_between/DIB_{:02d}{}_btn2_001.png",
                 m_demonsInBetweenOverride, dibFeature).c_str());
             dibSprite->setPosition(
